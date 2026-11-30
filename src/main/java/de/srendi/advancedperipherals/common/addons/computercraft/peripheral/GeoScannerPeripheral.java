@@ -4,14 +4,9 @@ import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
-import dan200.computercraft.api.pocket.IPocketAccess;
-import dan200.computercraft.api.turtle.ITurtleAccess;
-import dan200.computercraft.api.turtle.TurtleSide;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SphereOperationContext;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.IPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.PocketPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePeripheralOwner;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
@@ -19,13 +14,13 @@ import de.srendi.advancedperipherals.common.util.ScanUtils;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
-import net.neoforged.neoforge.common.Tags;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.AbstractMap;
@@ -50,15 +45,7 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
     }
 
     public GeoScannerPeripheral(PeripheralBlockEntity<?> tileEntity) {
-        this(new BlockEntityPeripheralOwner<>(tileEntity).attachFuel());
-    }
-
-    public GeoScannerPeripheral(ITurtleAccess turtle, TurtleSide side) {
-        this(new TurtlePeripheralOwner(turtle, side).attachFuel(1));
-    }
-
-    public GeoScannerPeripheral(IPocketAccess pocket) {
-        this(new PocketPeripheralOwner(pocket));
+        this(new BlockEntityPeripheralOwner<>(tileEntity));
     }
 
     private static List<Map<String, Object>> scan(Level level, BlockPos center, int radius) {
@@ -70,7 +57,7 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
             data.put("z", pos.getZ());
 
             Block block = state.getBlock();
-            ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block);
+            Identifier name = BuiltInRegistries.BLOCK.getKey(block);
             data.put("name", name == null ? "unknown" : name.toString());
             data.put("tags", LuaConverter.getHolderTags(block.builtInRegistryHolder()));
 
@@ -78,6 +65,12 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
         });
 
         return result;
+    }
+
+    private static boolean isOre(BlockState state) {
+        return state.is(BlockTags.COAL_ORES) || state.is(BlockTags.COPPER_ORES) || state.is(BlockTags.DIAMOND_ORES)
+                || state.is(BlockTags.EMERALD_ORES) || state.is(BlockTags.GOLD_ORES) || state.is(BlockTags.IRON_ORES)
+                || state.is(BlockTags.LAPIS_ORES) || state.is(BlockTags.REDSTONE_ORES);
     }
 
     private static int estimateCost(int radius) {
@@ -106,13 +99,13 @@ public class GeoScannerPeripheral extends BasePeripheral<IPeripheralOwner> {
             Level level = getLevel();
             LevelChunk chunk = level.getChunkAt(getPos());
             ChunkPos chunkPos = chunk.getPos();
-            Map<ResourceLocation, Integer> data = new HashMap<>();
+            Map<Identifier, Integer> data = new HashMap<>();
             for (int x = chunkPos.getMinBlockX(); x <= chunkPos.getMaxBlockX(); x++) {
                 for (int z = chunkPos.getMinBlockZ(); z <= chunkPos.getMaxBlockZ(); z++) {
-                    for (int y = level.getMinBuildHeight(); y < level.getHeight(); y++) {
+                    for (int y = level.getMinY(); y < level.getMaxY(); y++) {
                         BlockState block = chunk.getBlockState(new BlockPos(x, y, z));
-                        ResourceLocation name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
-                        if (name != null && block.is(Tags.Blocks.ORES)) {
+                        Identifier name = BuiltInRegistries.BLOCK.getKey(block.getBlock());
+                        if (name != null && isOre(block)) {
                             data.compute(name, (k, v) -> (v == null ? 0 : v) + 1);
                         }
                     }

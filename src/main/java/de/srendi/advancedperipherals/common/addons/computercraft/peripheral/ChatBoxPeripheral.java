@@ -1,35 +1,27 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.peripheral;
 
-import com.google.gson.JsonSyntaxException;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IComputerAccess;
-import dan200.computercraft.api.pocket.IPocketAccess;
-import dan200.computercraft.api.turtle.ITurtleAccess;
-import dan200.computercraft.api.turtle.TurtleSide;
 import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.IPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.PocketPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePeripheralOwner;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.events.Events;
 import de.srendi.advancedperipherals.common.util.CoordUtil;
+import de.srendi.advancedperipherals.common.util.ServerHolder;
 import de.srendi.advancedperipherals.common.util.StringUtil;
+import de.srendi.advancedperipherals.common.util.TextUtil;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralFunction;
-import de.srendi.advancedperipherals.network.APNetworking;
-import de.srendi.advancedperipherals.network.toclient.ToastToClientPacket;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.Level;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Optional;
@@ -53,14 +45,6 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
         this(new BlockEntityPeripheralOwner<>(tileEntity));
     }
 
-    public ChatBoxPeripheral(ITurtleAccess turtle, TurtleSide side) {
-        this(new TurtlePeripheralOwner(turtle, side));
-    }
-
-    public ChatBoxPeripheral(IPocketAccess pocket) {
-        this(new PocketPeripheralOwner(pocket));
-    }
-
     @Override
     public boolean isEnabled() {
         return APConfig.PERIPHERALS_CONFIG.enableChatBox.get();
@@ -73,11 +57,10 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
     private MutableComponent appendPrefix(String prefix, String brackets, String color) {
         Component prefixComponent = Component.literal(APConfig.PERIPHERALS_CONFIG.defaultChatBoxPrefix.get());
         if (!prefix.isEmpty()) {
-            MutableComponent formattablePrefix;
-            try {
-                formattablePrefix = MutableComponent.Serializer.fromJson(prefix, RegistryAccess.EMPTY);
+            MutableComponent formattablePrefix = TextUtil.fromJson(prefix);
+            if (formattablePrefix != null) {
                 prefixComponent = formattablePrefix;
-            } catch (JsonSyntaxException exception) {
+            } else {
                 AdvancedPeripherals.debug("Non json prefix, using plain text instead.");
                 prefixComponent = Component.literal(prefix);
             }
@@ -93,8 +76,8 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
      */
     private ServerPlayer getPlayer(String argument) {
         if (argument.matches("\\b[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}\\b"))
-            return ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayer(UUID.fromString(argument));
-        return ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayerByName(argument);
+            return ServerHolder.getServer().getPlayerList().getPlayer(UUID.fromString(argument));
+        return ServerHolder.getServer().getPlayerList().getPlayerByName(argument);
     }
 
     /**
@@ -126,7 +109,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
             int maxRange = APConfig.PERIPHERALS_CONFIG.chatBoxMaxRange.get();
             int range = arguments.optInt(4, -1);
             ResourceKey<Level> dimension = getLevel().dimension();
-            MutableComponent component = Component.Serializer.fromJson(message, RegistryAccess.EMPTY);
+            MutableComponent component = TextUtil.fromJson(message);
             if (component == null)
                 return MethodResult.of(null, "incorrect json");
 
@@ -153,7 +136,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
                     brackets.orElse("[]"),
                     StringUtil.convertAndToSectionMark(bracketColor)
             ).append(component);
-            for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer player : ServerHolder.getServer().getPlayerList().getPlayers()) {
                 if (!APConfig.PERIPHERALS_CONFIG.chatBoxMultiDimensional.get() && player.level().dimension() != dimension)
                     continue;
                 if (CoordUtil.isInRange(getPos(), getLevel(), player, range, maxRange))
@@ -208,7 +191,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
                     StringUtil.convertAndToSectionMark(bracketColor)
             ).append(message);
 
-            for (ServerPlayer player : ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayers()) {
+            for (ServerPlayer player : ServerHolder.getServer().getPlayerList().getPlayers()) {
                 if (!APConfig.PERIPHERALS_CONFIG.chatBoxMultiDimensional.get() && player.level().dimension() != dimension)
                     continue;
                 if (CoordUtil.isInRange(getPos(), getLevel(), player, range, maxRange))
@@ -243,7 +226,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
             if (player == null)
                 return MethodResult.of(null, "incorrect player name/uuid");
 
-            MutableComponent component = Component.Serializer.fromJson(message, RegistryAccess.EMPTY);
+            MutableComponent component = TextUtil.fromJson(message);
             if (component == null)
                 return MethodResult.of(null, "incorrect json");
 
@@ -315,11 +298,11 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
             if (player == null)
                 return MethodResult.of(null, "incorrect player name/uuid");
 
-            MutableComponent messageComponent = Component.Serializer.fromJson(message, RegistryAccess.EMPTY);
+            MutableComponent messageComponent = TextUtil.fromJson(message);
             if (messageComponent == null)
                 return MethodResult.of(null, "incorrect json for message");
 
-            MutableComponent titleComponent = Component.Serializer.fromJson(title, RegistryAccess.EMPTY);
+            MutableComponent titleComponent = TextUtil.fromJson(title);
             if (titleComponent == null)
                 return MethodResult.of(null, "incorrect json for title");
 
@@ -354,8 +337,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
                 return MethodResult.of(false, "NOT_SAME_DIMENSION");
 
             if (CoordUtil.isInRange(getPos(), getLevel(), player, range, maxRange)) {
-                ToastToClientPacket packet = new ToastToClientPacket(titleComponent, preparedMessage);
-                APNetworking.sendTo(player, packet);
+                player.sendSystemMessage(Component.literal("[").append(titleComponent).append("] ").append(preparedMessage));
             }
 
             return MethodResult.of(true);
@@ -482,8 +464,7 @@ public class ChatBoxPeripheral extends BasePeripheral<IPeripheralOwner> {
                 return MethodResult.of(false, "NOT_SAME_DIMENSION");
 
             if (CoordUtil.isInRange(getPos(), getLevel(), player, range, maxRange)) {
-                ToastToClientPacket packet = new ToastToClientPacket(Component.literal(title), preparedMessage);
-                APNetworking.sendTo(player, packet);
+                player.sendSystemMessage(Component.literal("[" + title + "] ").append(preparedMessage));
             }
             return MethodResult.of(true);
         });

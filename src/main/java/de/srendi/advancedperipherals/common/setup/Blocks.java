@@ -1,44 +1,69 @@
 package de.srendi.advancedperipherals.common.setup;
 
-import de.srendi.advancedperipherals.common.addons.APAddon;
 import de.srendi.advancedperipherals.common.blocks.PlayerDetectorBlock;
 import de.srendi.advancedperipherals.common.blocks.base.APBlockEntityBlock;
-import de.srendi.advancedperipherals.common.blocks.base.BaseBlock;
-import de.srendi.advancedperipherals.common.configuration.APConfig;
-import de.srendi.advancedperipherals.common.items.APBlockItem;
+import de.srendi.advancedperipherals.common.blocks.base.BaseBlock;import de.srendi.advancedperipherals.AdvancedPeripherals;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.registries.DeferredHolder;
+import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
 
-import java.util.function.Supplier;
+import java.util.function.Function;
 
-public class Blocks {
+public final class Blocks {
 
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> ENVIRONMENT_DETECTOR = register("environment_detector", () -> new APBlockEntityBlock<>(BlockEntityTypes.ENVIRONMENT_DETECTOR, false), () -> new APBlockItem(Blocks.ENVIRONMENT_DETECTOR.get(), APConfig.PERIPHERALS_CONFIG.enableEnvironmentDetector::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> CHAT_BOX = register("chat_box", () -> new APBlockEntityBlock<>(BlockEntityTypes.CHAT_BOX, true), () -> new APBlockItem(Blocks.CHAT_BOX.get(), APConfig.PERIPHERALS_CONFIG.enableChatBox::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> PLAYER_DETECTOR = register("player_detector", PlayerDetectorBlock::new, () -> new APBlockItem(Blocks.PLAYER_DETECTOR.get(), APConfig.PERIPHERALS_CONFIG.enablePlayerDetector::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> ME_BRIDGE = register("me_bridge", () -> new APBlockEntityBlock<>(APAddon.AE2.isLoaded() ? BlockEntityTypes.ME_BRIDGE : null, APAddon.AE2.isLoaded()), () -> new APBlockItem(Blocks.ME_BRIDGE.get(), APConfig.PERIPHERALS_CONFIG.enableMEBridge::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> RS_BRIDGE = register("rs_bridge", () -> new APBlockEntityBlock<>(APAddon.REFINEDSTORAGE.isLoaded() ? BlockEntityTypes.RS_BRIDGE : null, APAddon.REFINEDSTORAGE.isLoaded()), () -> new APBlockItem(Blocks.RS_BRIDGE.get(), APConfig.PERIPHERALS_CONFIG.enableRSBridge::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> ENERGY_DETECTOR = register("energy_detector", () -> new APBlockEntityBlock<>(BlockEntityTypes.ENERGY_DETECTOR, true), () -> new APBlockItem(Blocks.ENERGY_DETECTOR.get(), APConfig.PERIPHERALS_CONFIG.enableEnergyDetector::get));
-    public static final DeferredHolder<Block, BaseBlock> PERIPHERAL_CASING = register("peripheral_casing", BaseBlock::new, () -> new APBlockItem(Blocks.PERIPHERAL_CASING.get(), new Item.Properties().stacksTo(16), () -> true));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> INVENTORY_MANAGER = register("inventory_manager", () -> new APBlockEntityBlock<>(BlockEntityTypes.INVENTORY_MANAGER, false), () -> new APBlockItem(Blocks.INVENTORY_MANAGER.get(), APConfig.PERIPHERALS_CONFIG.enableInventoryManager::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> BLOCK_READER = register("block_reader", () -> new APBlockEntityBlock<>(BlockEntityTypes.BLOCK_READER, true), () -> new APBlockItem(Blocks.BLOCK_READER.get(), APConfig.PERIPHERALS_CONFIG.enableBlockReader::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> GEO_SCANNER = register("geo_scanner", () -> new APBlockEntityBlock<>(BlockEntityTypes.GEO_SCANNER, false), () -> new APBlockItem(Blocks.GEO_SCANNER.get(), APConfig.PERIPHERALS_CONFIG.enableGeoScanner::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> NBT_STORAGE = register("nbt_storage", () -> new APBlockEntityBlock<>(BlockEntityTypes.NBT_STORAGE, false), () -> new APBlockItem(Blocks.NBT_STORAGE.get(), APConfig.PERIPHERALS_CONFIG.enableNBTStorage::get));
-    public static final DeferredHolder<Block, APBlockEntityBlock<?>> COLONY_INTEGRATOR = register("colony_integrator", () -> new APBlockEntityBlock<>(BlockEntityTypes.COLONY_INTEGRATOR, false), () -> new APBlockItem(Blocks.COLONY_INTEGRATOR.get(), APConfig.PERIPHERALS_CONFIG.enableColonyIntegrator::get));
+    public static final RegistryEntry<Block> ENVIRONMENT_DETECTOR = new RegistryEntry<>();
+    public static final RegistryEntry<Block> CHAT_BOX = new RegistryEntry<>();
+    public static final RegistryEntry<Block> PLAYER_DETECTOR = new RegistryEntry<>();
+    public static final RegistryEntry<Block> BLOCK_READER = new RegistryEntry<>();
+    public static final RegistryEntry<Block> GEO_SCANNER = new RegistryEntry<>();
+    public static final RegistryEntry<Block> NBT_STORAGE = new RegistryEntry<>();
+    public static final RegistryEntry<Block> PERIPHERAL_CASING = new RegistryEntry<>();
+
+    private Blocks() {
+    }
 
     public static void register() {
+        ENVIRONMENT_DETECTOR.set(register("environment_detector", properties ->
+                new APBlockEntityBlock<>(() -> BlockEntityTypes.ENVIRONMENT_DETECTOR.get(), false, properties)));
+        CHAT_BOX.set(register("chat_box", properties ->
+                new APBlockEntityBlock<>(() -> BlockEntityTypes.CHAT_BOX.get(), true, properties)));
+        PLAYER_DETECTOR.set(register("player_detector", PlayerDetectorBlock::new));
+        BLOCK_READER.set(register("block_reader", properties ->
+                new APBlockEntityBlock<>(() -> BlockEntityTypes.BLOCK_READER.get(), true, properties)));
+        GEO_SCANNER.set(register("geo_scanner", properties ->
+                new APBlockEntityBlock<>(() -> BlockEntityTypes.GEO_SCANNER.get(), false, properties)));
+        NBT_STORAGE.set(register("nbt_storage", properties ->
+                new APBlockEntityBlock<>(() -> BlockEntityTypes.NBT_STORAGE.get(), false, properties)));
+        PERIPHERAL_CASING.set(register("peripheral_casing", BaseBlock::new));
     }
 
-    private static <T extends Block> DeferredHolder<Block, T> registerNoItem(String name, Supplier<T> block) {
-        return Registration.BLOCKS.register(name, block);
-    }
+    private static Block register(String name, Function<BlockBehaviour.Properties, Block> factory) {
+        Identifier identifier = AdvancedPeripherals.getRL(name);
+        ResourceKey<Block> blockKey = ResourceKey.create(Registries.BLOCK, identifier);
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of()
+                .setId(blockKey)
+                .sound(SoundType.METAL)
+                .mapColor(DyeColor.GRAY)
+                .strength(1.0F, 5.0F)
+                .noOcclusion()
+                .requiresCorrectToolForDrops();
 
-    private static <T extends Block> DeferredHolder<Block, T> register(String name, Supplier<T> block, Supplier<BlockItem> blockItem) {
-        DeferredHolder<Block, T> registryObject = registerNoItem(name, block);
-        Registration.ITEMS.register(name, blockItem);
-        return registryObject;
-    }
+        Block block = factory.apply(properties);
+        Registry.register(BuiltInRegistries.BLOCK, blockKey, block);
 
+        ResourceKey<Item> itemKey = ResourceKey.create(Registries.ITEM, identifier);
+        Item.Properties itemProperties = new Item.Properties()
+                .setId(itemKey)
+                .useBlockDescriptionPrefix();
+        Registry.register(BuiltInRegistries.ITEM, itemKey, new BlockItem(block, itemProperties));
+        return block;
+    }
 }

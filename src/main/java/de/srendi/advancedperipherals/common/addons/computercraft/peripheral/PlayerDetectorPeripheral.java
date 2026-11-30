@@ -3,13 +3,8 @@ package de.srendi.advancedperipherals.common.addons.computercraft.peripheral;
 import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
-import dan200.computercraft.api.pocket.IPocketAccess;
-import dan200.computercraft.api.turtle.ITurtleAccess;
-import dan200.computercraft.api.turtle.TurtleSide;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.IPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.PocketPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePeripheralOwner;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.util.CoordUtil;
@@ -31,14 +26,6 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
 
     public PlayerDetectorPeripheral(PeripheralBlockEntity<?> tileEntity) {
         super(PERIPHERAL_TYPE, new BlockEntityPeripheralOwner<>(tileEntity));
-    }
-
-    public PlayerDetectorPeripheral(ITurtleAccess access, TurtleSide side) {
-        super(PERIPHERAL_TYPE, new TurtlePeripheralOwner(access, side));
-    }
-
-    public PlayerDetectorPeripheral(IPocketAccess pocket) {
-        super(PERIPHERAL_TYPE, new PocketPeripheralOwner(pocket));
     }
 
     private boolean isAllowedMultiDimensional() {
@@ -189,14 +176,17 @@ public class PlayerDetectorPeripheral extends BasePeripheral<IPeripheralOwner> {
             info.put("name", player.getName().getString());
             info.put("yaw", player.getYRot());
             info.put("pitch", player.getXRot());
-            info.put("dimension", player.level().dimension().location().toString());
+            info.put("dimension", player.level().dimension().identifier().toString());
             info.put("eyeHeight", player.getEyeHeight());
             info.put("health", player.getHealth());
             info.put("maxHealth", player.getMaxHealth());
             info.put("airSupply", player.getAirSupply());
-            info.put("respawnPosition", LuaConverter.posToObject(player.getRespawnPosition()));
-            info.put("respawnDimension", player.getRespawnDimension().location().toString());
-            info.put("respawnAngle", player.getRespawnAngle());
+            ServerPlayer.RespawnConfig respawn = player.getRespawnConfig();
+            if (respawn != null) {
+                info.put("respawnPosition", LuaConverter.posToObject(respawn.respawnData().pos()));
+                info.put("respawnDimension", respawn.respawnData().dimension().identifier().toString());
+                info.put("respawnAngle", respawn.respawnData().yaw());
+            }
         }
         return info;
     }

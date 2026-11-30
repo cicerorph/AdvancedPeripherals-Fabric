@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "id": "advancedperipherals",
+  "version": "${version}",
+  "name": "Advanced Peripherals",
+  "description": "Advanced Peripherals adds many useful extensions for CC:Tweaked. Fabric 1.21.11 core port.",
+  "authors": [
+    "Srendi",
+    "Intelligence Modding",
+    "Fabric port contributors"
+  ],
+  "contact": {
+    "homepage": "https://docs.advanced-peripherals.de/",
+    "sources": "https://github.com/cicerorph/AdvancedPeripherals-Fabric"
+  },
+  "license": "Apache-2.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "de.srendi.advancedperipherals.AdvancedPeripherals"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.20.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*",
+    "computercraft": ">=1.117.1"
+  }
+}

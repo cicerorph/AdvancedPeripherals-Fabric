@@ -1,36 +1,57 @@
 package de.srendi.advancedperipherals.common.setup;
 
-import com.google.common.collect.Sets;
-import de.srendi.advancedperipherals.common.addons.APAddon;
+import de.srendi.advancedperipherals.AdvancedPeripherals;
 import de.srendi.advancedperipherals.common.blocks.blockentities.BlockReaderEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.ChatBoxEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.ColonyIntegratorEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.EnergyDetectorEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.EnvironmentDetectorEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.GeoScannerEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.InventoryManagerEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.MEBridgeEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.NBTStorageEntity;
 import de.srendi.advancedperipherals.common.blocks.blockentities.PlayerDetectorEntity;
-import de.srendi.advancedperipherals.common.blocks.blockentities.RSBridgeEntity;
+import net.fabricmc.fabric.api.object.builder.v1.block.entity.FabricBlockEntityTypeBuilder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
-import net.neoforged.neoforge.registries.DeferredHolder;
 
-public class BlockEntityTypes {
+public final class BlockEntityTypes {
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ChatBoxEntity>> CHAT_BOX = Registration.BLOCK_ENTITIES.register("chat_box", () -> new BlockEntityType<>(ChatBoxEntity::new, Sets.newHashSet(Blocks.CHAT_BOX.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnvironmentDetectorEntity>> ENVIRONMENT_DETECTOR = Registration.BLOCK_ENTITIES.register("environment_detector", () -> new BlockEntityType<>(EnvironmentDetectorEntity::new, Sets.newHashSet(Blocks.ENVIRONMENT_DETECTOR.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PlayerDetectorEntity>> PLAYER_DETECTOR = Registration.BLOCK_ENTITIES.register("player_detector", () -> new BlockEntityType<>(PlayerDetectorEntity::new, Sets.newHashSet(Blocks.PLAYER_DETECTOR.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MEBridgeEntity>> ME_BRIDGE = APAddon.AE2.isLoaded() ? Registration.BLOCK_ENTITIES.register("me_bridge", () -> new BlockEntityType<>(MEBridgeEntity::new, Sets.newHashSet(Blocks.ME_BRIDGE.get()), null)) : null;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<RSBridgeEntity>> RS_BRIDGE = APAddon.REFINEDSTORAGE.isLoaded() ? Registration.BLOCK_ENTITIES.register("rs_bridge", () -> new BlockEntityType<>(RSBridgeEntity::new, Sets.newHashSet(Blocks.RS_BRIDGE.get()), null)) : null;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<EnergyDetectorEntity>> ENERGY_DETECTOR = Registration.BLOCK_ENTITIES.register("energy_detector", () -> new BlockEntityType<>(EnergyDetectorEntity::new, Sets.newHashSet(Blocks.ENERGY_DETECTOR.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<InventoryManagerEntity>> INVENTORY_MANAGER = Registration.BLOCK_ENTITIES.register("inventory_manager", () -> new BlockEntityType<>(InventoryManagerEntity::new, Sets.newHashSet(Blocks.INVENTORY_MANAGER.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColonyIntegratorEntity>> COLONY_INTEGRATOR = APAddon.MINECOLONIES.isLoaded() ? Registration.BLOCK_ENTITIES.register("colony_integrator", () -> new BlockEntityType<>(ColonyIntegratorEntity::new, Sets.newHashSet(Blocks.COLONY_INTEGRATOR.get()), null)) : null;
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BlockReaderEntity>> BLOCK_READER = Registration.BLOCK_ENTITIES.register("block_reader", () -> new BlockEntityType<>(BlockReaderEntity::new, Sets.newHashSet(Blocks.BLOCK_READER.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<GeoScannerEntity>> GEO_SCANNER = Registration.BLOCK_ENTITIES.register("geo_scanner", () -> new BlockEntityType<>(GeoScannerEntity::new, Sets.newHashSet(Blocks.GEO_SCANNER.get()), null));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<NBTStorageEntity>> NBT_STORAGE = Registration.BLOCK_ENTITIES.register("nbt_storage", () -> new BlockEntityType<>(NBTStorageEntity::new, Sets.newHashSet(Blocks.NBT_STORAGE.get()), null));
+    public static final RegistryEntry<BlockEntityType<EnvironmentDetectorEntity>> ENVIRONMENT_DETECTOR = new RegistryEntry<>();
+    public static final RegistryEntry<BlockEntityType<ChatBoxEntity>> CHAT_BOX = new RegistryEntry<>();
+    public static final RegistryEntry<BlockEntityType<PlayerDetectorEntity>> PLAYER_DETECTOR = new RegistryEntry<>();
+    public static final RegistryEntry<BlockEntityType<BlockReaderEntity>> BLOCK_READER = new RegistryEntry<>();
+    public static final RegistryEntry<BlockEntityType<GeoScannerEntity>> GEO_SCANNER = new RegistryEntry<>();
+    public static final RegistryEntry<BlockEntityType<NBTStorageEntity>> NBT_STORAGE = new RegistryEntry<>();
 
-    public static void register() {
+    private BlockEntityTypes() {
     }
 
+    public static void register() {
+        ENVIRONMENT_DETECTOR.set(register("environment_detector",
+                FabricBlockEntityTypeBuilder.create(EnvironmentDetectorEntity::new, Blocks.ENVIRONMENT_DETECTOR.get()).build()));
+        CHAT_BOX.set(register("chat_box",
+                FabricBlockEntityTypeBuilder.create(ChatBoxEntity::new, Blocks.CHAT_BOX.get()).build()));
+        PLAYER_DETECTOR.set(register("player_detector",
+                FabricBlockEntityTypeBuilder.create(PlayerDetectorEntity::new, Blocks.PLAYER_DETECTOR.get()).build()));
+        BLOCK_READER.set(register("block_reader",
+                FabricBlockEntityTypeBuilder.create(BlockReaderEntity::new, Blocks.BLOCK_READER.get()).build()));
+        GEO_SCANNER.set(register("geo_scanner",
+                FabricBlockEntityTypeBuilder.create(GeoScannerEntity::new, Blocks.GEO_SCANNER.get()).build()));
+        NBT_STORAGE.set(register("nbt_storage",
+                FabricBlockEntityTypeBuilder.create(NBTStorageEntity::new, Blocks.NBT_STORAGE.get()).build()));
+    }
+
+    private static <T extends BlockEntity> BlockEntityType<T> register(String name, BlockEntityType<T> type) {
+        return Registry.register(BuiltInRegistries.BLOCK_ENTITY_TYPE, AdvancedPeripherals.getRL(name), type);
+    }
+
+    public static BlockEntityType<?>[] all() {
+        return new BlockEntityType<?>[]{
+                ENVIRONMENT_DETECTOR.get(),
+                CHAT_BOX.get(),
+                PLAYER_DETECTOR.get(),
+                BLOCK_READER.get(),
+                GEO_SCANNER.get(),
+                NBT_STORAGE.get()
+        };
+    }
 }

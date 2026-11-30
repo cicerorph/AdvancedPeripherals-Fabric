@@ -1,4 +1,8 @@
 
+# Advanced Peripherals
+
+> **Fabric 1.21.11 port:** this branch targets Minecraft 1.21.11 on Fabric. See [FABRIC.md](FABRIC.md) for the current feature set, version matrix and build output.
+
 <br>
 <br>
 

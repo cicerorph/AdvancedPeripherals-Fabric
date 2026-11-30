@@ -2,27 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "I": {
-      "tag": "c:ingots/iron"
-    },
-    "M": {
-      "item": "computercraft:wired_modem_full"
-    },
-    "O": {
-      "item": "minecraft:observer"
-    },
-    "R": {
-      "tag": "c:storage_blocks/redstone"
-    }
+    "A": "advancedperipherals:peripheral_casing",
+    "I": "minecraft:iron_ingot",
+    "M": "computercraft:wired_modem_full",
+    "O": "minecraft:observer",
+    "R": "minecraft:redstone_block"
   },
-  "pattern": [
-    "IRI",
-    "MAO",
-    "IRI"
-  ],
+  "pattern": ["IRI", "MAO", "IRI"],
   "result": {
     "count": 1,
     "id": "advancedperipherals:block_reader"

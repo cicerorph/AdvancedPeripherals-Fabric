@@ -2,7 +2,6 @@ package de.srendi.advancedperipherals.common.blocks.blockentities;
 
 import de.srendi.advancedperipherals.common.addons.computercraft.peripheral.EnvironmentDetectorPeripheral;
 import de.srendi.advancedperipherals.common.blocks.base.PoweredPeripheralBlockEntity;
-import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.setup.BlockEntityTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.state.BlockState;
@@ -14,15 +13,9 @@ public class EnvironmentDetectorEntity extends PoweredPeripheralBlockEntity<Envi
         super(BlockEntityTypes.ENVIRONMENT_DETECTOR.get(), pos, state);
     }
 
-    @Override
-    protected int getMaxEnergyStored() {
-        return APConfig.PERIPHERALS_CONFIG.poweredPeripheralMaxEnergyStorage.get();
-    }
-
     @NotNull
     @Override
     protected EnvironmentDetectorPeripheral createPeripheral() {
         return new EnvironmentDetectorPeripheral(this);
     }
-
 }

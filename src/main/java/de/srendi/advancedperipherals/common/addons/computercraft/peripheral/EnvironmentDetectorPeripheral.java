@@ -5,17 +5,13 @@ import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.LuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
 import dan200.computercraft.api.peripheral.IComputerAccess;
-import dan200.computercraft.api.pocket.IPocketAccess;
-import dan200.computercraft.api.turtle.ITurtleAccess;
-import dan200.computercraft.api.turtle.TurtleSide;
 import de.srendi.advancedperipherals.common.addons.computercraft.operations.SphereOperationContext;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.BlockEntityPeripheralOwner;
 import de.srendi.advancedperipherals.common.addons.computercraft.owner.IPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.PocketPeripheralOwner;
-import de.srendi.advancedperipherals.common.addons.computercraft.owner.TurtlePeripheralOwner;
 import de.srendi.advancedperipherals.common.blocks.base.PeripheralBlockEntity;
 import de.srendi.advancedperipherals.common.configuration.APConfig;
 import de.srendi.advancedperipherals.common.util.LuaConverter;
+import de.srendi.advancedperipherals.common.util.ServerHolder;
 import de.srendi.advancedperipherals.lib.peripherals.BasePeripheral;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralPlugin;
 import net.minecraft.core.BlockPos;
@@ -32,9 +28,6 @@ import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.phys.AABB;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.event.entity.player.CanContinueSleepingEvent;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.ArrayList;
@@ -62,15 +55,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
     }
 
     public EnvironmentDetectorPeripheral(PeripheralBlockEntity<?> tileEntity) {
-        this(new BlockEntityPeripheralOwner<>(tileEntity).attachFuel());
-    }
-
-    public EnvironmentDetectorPeripheral(ITurtleAccess turtle, TurtleSide side) {
-        this(new TurtlePeripheralOwner(turtle, side).attachFuel(1));
-    }
-
-    public EnvironmentDetectorPeripheral(IPocketAccess pocket) {
-        this(new PocketPeripheralOwner(pocket));
+        this(new BlockEntityPeripheralOwner<>(tileEntity));
     }
 
     private static int estimateCost(int radius) {
@@ -89,13 +74,13 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @Override
     public boolean isEnabled() {
-        return APConfig.PERIPHERALS_CONFIG.enableEnergyDetector.get();
+        return APConfig.PERIPHERALS_CONFIG.enableEnvironmentDetector.get();
     }
 
     @LuaFunction(mainThread = true)
     public final String getBiome() {
         Optional<ResourceKey<Biome>> biome = getLevel().getBiome(getPos()).unwrapKey();
-        return biome.map(biomeResourceKey -> biomeResourceKey.location().toString()).orElse("unknown");
+        return biome.map(biomeResourceKey -> biomeResourceKey.identifier().toString()).orElse("unknown");
     }
 
     @LuaFunction(mainThread = true)
@@ -110,16 +95,7 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @LuaFunction(mainThread = true)
     public final int getDayLightLevel() {
-        Level level = getLevel();
-        int i = level.getBrightness(LightLayer.SKY, getPos().offset(0, 1, 0)) - level.getSkyDarken();
-        float f = level.getSunAngle(1.0F);
-        if (i > 0) {
-            float f1 = f < (float) Math.PI ? 0.0F : ((float) Math.PI * 2F);
-            f = f + (f1 - f) * 0.2F;
-            i = Math.round(i * Mth.cos(f));
-        }
-        i = Mth.clamp(i, 0, 15);
-        return i;
+        return Math.max(0, getLevel().getBrightness(LightLayer.SKY, getPos().above()) - getLevel().getSkyDarken());
     }
 
     @LuaFunction(mainThread = true)
@@ -135,60 +111,38 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @LuaFunction(mainThread = true)
     public final String getDimension() {
-        return getLevel().dimension().location().toString();
+        return getLevel().dimension().identifier().toString();
     }
 
     @LuaFunction(mainThread = true)
     public final boolean isDimension(String dimension) {
-        return getLevel().dimension().location().toString().equals(dimension);
+        return getLevel().dimension().identifier().toString().equals(dimension);
     }
 
     @LuaFunction(mainThread = true)
     public final Set<String> listDimensions() {
         Set<String> dimensions = new HashSet<>();
-        ServerLifecycleHooks.getCurrentServer().getAllLevels().forEach(serverWorld -> dimensions.add(serverWorld.dimension().location().getPath()));
+        ServerHolder.getServer().getAllLevels().forEach(serverWorld -> dimensions.add(serverWorld.dimension().identifier().getPath()));
         return dimensions;
     }
 
     @LuaFunction(mainThread = true)
     public final int getMoonId() {
-        return getCurrentMoonPhase().keySet().toArray(new Integer[0])[0];
+        return (int) (getLevel().getDayTime() / 24000L % 8L);
     }
 
     @LuaFunction(mainThread = true)
     public final boolean isMoon(int phase) {
-        return getCurrentMoonPhase().containsKey(phase);
+        return getMoonId() == phase;
     }
 
     @LuaFunction(mainThread = true)
     public final String getMoonName() {
-        String[] name = getCurrentMoonPhase().values().toArray(new String[0]);
-        return name[0];
+        String[] names = {"Full moon", "Waning gibbous", "Third quarter", "Waning crescent",
+                "New moon", "Waxing crescent", "First quarter", "Waxing gibbous"};
+        return getLevel().dimension() == Level.OVERWORLD ? names[getMoonId()] : "Moon.exe not found...";
     }
 
-    private Map<Integer, String> getCurrentMoonPhase() {
-        Map<Integer, String> moon = new HashMap<>();
-        if (getLevel().dimension() == Level.OVERWORLD) {
-            switch (getLevel().getMoonPhase()) {
-                case 0 -> moon.put(0, "Full moon");
-                case 1 -> moon.put(1, "Waning gibbous");
-                case 2 -> moon.put(2, "Third quarter");
-                case 3 -> moon.put(3, "Wanning crescent");
-                case 4 -> moon.put(4, "New moon");
-                case 5 -> moon.put(5, "Waxing crescent");
-                case 6 -> moon.put(6, "First quarter");
-                case 7 -> moon.put(7, "Waxing gibbous");
-                default ->
-                    //should never happen
-                    moon.put(0, "What is a moon");
-            }
-        } else {
-            //Yay, easter egg
-            //Returns when the function is not used in the overworld
-            moon.put(0, "Moon.exe not found...");
-        }
-        return moon;
-    }
 
     @LuaFunction(mainThread = true)
     public final boolean isRaining() {
@@ -201,6 +155,10 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
     }
 
     @LuaFunction(mainThread = true)
+    private static boolean isDay(Level level) {
+        return level.getDayTime() % 24000L < 13000L;
+    }
+
     public final boolean isSunny() {
         return getLevel().getThunderLevel(0) < 1 && getLevel().getRainLevel(0) < 1;
     }
@@ -231,25 +189,15 @@ public class EnvironmentDetectorPeripheral extends BasePeripheral<IPeripheralOwn
 
     @LuaFunction(mainThread = true)
     public final MethodResult canSleepHere() {
-        return MethodResult.of(!getLevel().isDay());
+        return MethodResult.of(!isDay(getLevel()));
     }
 
     @LuaFunction(mainThread = true)
     public final MethodResult canSleepPlayer(String playername) {
-        Player player = ServerLifecycleHooks.getCurrentServer().getPlayerList().getPlayerByName(playername);
+        Player player = ServerHolder.getServer().getPlayerList().getPlayerByName(playername);
         if(player == null)
             return MethodResult.of(false, "player_not_online");
 
-        if(!player.level().dimensionType().bedWorks())
-            return MethodResult.of(false, "not_allowed_in_dimension");
-
-        CanContinueSleepingEvent evt = new CanContinueSleepingEvent(player, null);
-        NeoForge.EVENT_BUS.post(evt);
-
-        if (evt.mayContinueSleeping()) {
-            return MethodResult.of(!player.level().isDay());
-        } else {
-            return MethodResult.of(true);
-        }
+        return MethodResult.of(!isDay(player.level()));
     }
 }

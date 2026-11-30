@@ -48,7 +48,7 @@ public class NBTStoragePeripheral extends BasePeripheral<BlockEntityPeripheralOw
         }
         CompoundTag parsedData;
         try {
-            parsedData = TagParser.parseTag(jsonData);
+            parsedData = TagParser.parseCompoundFully(jsonData);
         } catch (CommandSyntaxException ex) {
             return MethodResult.of(null, String.format("Cannot parse json: %s", ex.getMessage()));
         }

@@ -1,44 +1,64 @@
 package de.srendi.advancedperipherals.common.configuration;
 
-import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModLoadingContext;
-import net.neoforged.fml.config.IConfigSpec;
-import net.neoforged.fml.loading.FMLPaths;
+import java.util.function.Supplier;
 
-import java.util.HashMap;
-import java.util.Map;
-
-public class APConfig {
-
-    private static final Map<IConfigSpec, IAPConfig> KNOWN_CONFIGS = new HashMap<>();
+/**
+ * Small, dependency-free configuration for the Fabric port.
+ *
+ * <p>The original mod exposed these values through NeoForge's TOML config system.  Keeping the
+ * same field names (and returning suppliers) means the peripheral code can stay close to the
+ * upstream implementation while the Fabric build remains self contained.</p>
+ */
+public final class APConfig {
 
     public static final GeneralConfig GENERAL_CONFIG = new GeneralConfig();
     public static final PeripheralsConfig PERIPHERALS_CONFIG = new PeripheralsConfig();
-    public static final MetaphysicsConfig METAPHYSICS_CONFIG = new MetaphysicsConfig();
-    public static final WorldConfig WORLD_CONFIG = new WorldConfig();
 
-    public APConfig() {
+    private APConfig() {
     }
 
-    public static void register(ModLoadingContext context) {
-        //Creates the config folder
-        FMLPaths.getOrCreateGameRelativePath(FMLPaths.CONFIGDIR.get().resolve("Advancedperipherals"));
-
-        ModContainer modContainer = context.getActiveContainer();
-        APConfigHelper.registerConfig(KNOWN_CONFIGS, modContainer, GENERAL_CONFIG);
-        APConfigHelper.registerConfig(KNOWN_CONFIGS, modContainer, PERIPHERALS_CONFIG);
-        APConfigHelper.registerConfig(KNOWN_CONFIGS, modContainer, METAPHYSICS_CONFIG);
-        APConfigHelper.registerConfig(KNOWN_CONFIGS, modContainer, WORLD_CONFIG);
+    public static final class GeneralConfig {
+        public final Supplier<Boolean> enableDebugMode = () -> false;
     }
 
-    public static class APConfigHelper {
-        public static String getAPConfigFilePath(IAPConfig config) {
-            return "Advancedperipherals/" + config.getFileName() + ".toml";
-        }
+    public static final class PeripheralsConfig {
+        // Player detector
+        public final Supplier<Integer> playerDetMaxRange = () -> -1;
+        public final Supplier<Boolean> playerSpy = () -> true;
+        public final Supplier<Boolean> showSpectators = () -> true;
+        public final Supplier<Boolean> morePlayerInformation = () -> true;
+        public final Supplier<Boolean> enablePlayerDetector = () -> true;
+        public final Supplier<Boolean> playerDetMultiDimensional = () -> true;
+        public final Supplier<Boolean> playerSpyRandError = () -> false;
+        public final Supplier<Integer> playerSpyRandErrorAmount = () -> 1000;
+        public final Supplier<Integer> playerSpyPreciseMaxRange = () -> 100;
 
-        public static void registerConfig(Map<IConfigSpec, IAPConfig> knownConfigs, ModContainer modContainer, IAPConfig config) {
-            modContainer.registerConfig(config.getType(), config.getConfigSpec(), APConfigHelper.getAPConfigFilePath(config));
-            knownConfigs.put(config.getConfigSpec(), config);
-        }
+        // Energy detector (kept for API compatibility; the block is not part of the core port)
+        public final Supplier<Integer> energyDetectorMaxFlow = () -> Integer.MAX_VALUE;
+        public final Supplier<Boolean> enableEnergyDetector = () -> true;
+
+        // NBT storage
+        public final Supplier<Integer> nbtStorageMaxSize = () -> 1_048_576;
+        public final Supplier<Boolean> enableNBTStorage = () -> true;
+
+        // Chat box
+        public final Supplier<Boolean> enableChatBox = () -> true;
+        public final Supplier<String> defaultChatBoxPrefix = () -> "AP";
+        public final Supplier<Integer> chatBoxMaxRange = () -> -1;
+        public final Supplier<Integer> chatBoxMessageSize = () -> 1024;
+        public final Supplier<Boolean> chatBoxMultiDimensional = () -> true;
+
+        // Environment detector
+        public final Supplier<Boolean> enableEnvironmentDetector = () -> true;
+
+        // Block reader
+        public final Supplier<Boolean> enableBlockReader = () -> true;
+
+        // Geo scanner
+        public final Supplier<Boolean> enableGeoScanner = () -> true;
+
+        // Powered peripherals
+        public final Supplier<Boolean> enablePoweredPeripherals = () -> false;
+        public final Supplier<Integer> poweredPeripheralMaxEnergyStorage = () -> 100_000_000;
     }
 }

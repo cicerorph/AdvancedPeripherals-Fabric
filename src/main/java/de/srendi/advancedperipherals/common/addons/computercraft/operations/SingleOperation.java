@@ -1,9 +1,6 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.operations;
 
-import de.srendi.advancedperipherals.common.setup.DataComponents;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralOperation;
-import net.minecraft.core.component.DataComponentType;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -18,41 +15,42 @@ public enum SingleOperation implements IPeripheralOperation<SingleOperationConte
     WARP(1000, DistancePolicy.IGNORED, CountPolicy.MULTIPLY, 1, DistancePolicy.SQRT, CountPolicy.MULTIPLY),
     ACCURE_PLACE(1000, DistancePolicy.IGNORED, CountPolicy.MULTIPLY, 1, DistancePolicy.LINEAR, CountPolicy.MULTIPLY);
 
-    private final int defaultCooldown;
+    private final int cooldown;
     private final DistancePolicy distanceCooldownPolicy;
     private final CountPolicy countCooldownPolicy;
-    private final int defaultCost;
+    private final int cost;
     private final DistancePolicy distanceCostPolicy;
     private final CountPolicy countCostPolicy;
-    private ModConfigSpec.IntValue cooldown;
-    private ModConfigSpec.IntValue cost;
 
-    SingleOperation(int defaultCooldown, DistancePolicy distanceCooldownPolicy, CountPolicy countCooldownPolicy, int defaultCost, DistancePolicy distanceCostPolicy, CountPolicy countCostPolicy) {
-        this.defaultCooldown = defaultCooldown;
-        this.defaultCost = defaultCost;
+    SingleOperation(int cooldown, DistancePolicy distanceCooldownPolicy, CountPolicy countCooldownPolicy, int cost,
+                    DistancePolicy distanceCostPolicy, CountPolicy countCostPolicy) {
+        this.cooldown = cooldown;
+        this.cost = cost;
         this.distanceCooldownPolicy = distanceCooldownPolicy;
         this.countCooldownPolicy = countCooldownPolicy;
         this.distanceCostPolicy = distanceCostPolicy;
         this.countCostPolicy = countCostPolicy;
     }
 
-    SingleOperation(int defaultCooldown, int defaultCost) {
-        this(defaultCooldown, DistancePolicy.IGNORED, CountPolicy.MULTIPLY, defaultCost, DistancePolicy.IGNORED, CountPolicy.MULTIPLY);
+    SingleOperation(int cooldown, int cost) {
+        this(cooldown, DistancePolicy.IGNORED, CountPolicy.MULTIPLY, cost, DistancePolicy.IGNORED, CountPolicy.MULTIPLY);
     }
 
     @Override
     public int getInitialCooldown() {
-        return cooldown.get() * countCooldownPolicy.getFactor(5) * distanceCooldownPolicy.getFactor(2);
+        return cooldown * countCooldownPolicy.getFactor(5) * distanceCooldownPolicy.getFactor(2);
     }
 
     @Override
     public int getCooldown(SingleOperationContext context) {
-        return cooldown.get() * countCooldownPolicy.getFactor(context.getCount()) * distanceCooldownPolicy.getFactor(context.getDistance());
+        return cooldown * countCooldownPolicy.getFactor(context.getCount())
+                * distanceCooldownPolicy.getFactor(context.getDistance());
     }
 
     @Override
     public int getCost(SingleOperationContext context) {
-        return cost.get() * countCostPolicy.getFactor(context.getCount()) * distanceCostPolicy.getFactor(context.getDistance());
+        return cost * countCostPolicy.getFactor(context.getCount())
+                * distanceCostPolicy.getFactor(context.getDistance());
     }
 
     @Override
@@ -60,24 +58,13 @@ public enum SingleOperation implements IPeripheralOperation<SingleOperationConte
         Map<String, Object> data = new HashMap<>();
         data.put("name", settingsName());
         data.put("type", getClass().getName());
-        data.put("baseCooldown", cooldown.get());
-        data.put("baseCost", cost.get());
+        data.put("baseCooldown", cooldown);
+        data.put("baseCost", cost);
         data.put("distanceCooldownPolicy", distanceCooldownPolicy.name().toLowerCase());
         data.put("countCooldownPolicy", countCooldownPolicy.name().toLowerCase());
         data.put("distanceCostPolicy", distanceCostPolicy.name().toLowerCase());
         data.put("countCostPolicy", countCostPolicy.name().toLowerCase());
         return data;
-    }
-
-    @Override
-    public void addToConfig(ModConfigSpec.Builder builder) {
-        cooldown = builder.defineInRange(settingsName() + "Cooldown", defaultCooldown, 0, Integer.MAX_VALUE);
-        cost = builder.defineInRange(settingsName() + "Cost", defaultCost, 0, Integer.MAX_VALUE);
-    }
-
-    @Override
-    public DataComponentType<Long> dataComponentType() {
-        return DataComponents.SINGLE_OPERATION.get();
     }
 
     public enum DistancePolicy {

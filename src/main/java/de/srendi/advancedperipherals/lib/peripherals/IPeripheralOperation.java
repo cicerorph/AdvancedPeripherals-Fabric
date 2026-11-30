@@ -1,10 +1,9 @@
 package de.srendi.advancedperipherals.lib.peripherals;
 
-import de.srendi.advancedperipherals.lib.misc.IConfigHandler;
-
+import java.util.Locale;
 import java.util.Map;
 
-public interface IPeripheralOperation<T> extends IConfigHandler, IDataComponentProvider<Long> {
+public interface IPeripheralOperation<T> {
     int getInitialCooldown();
 
     int getCooldown(T context);
@@ -12,4 +11,8 @@ public interface IPeripheralOperation<T> extends IConfigHandler, IDataComponentP
     int getCost(T context);
 
     Map<String, Object> computerDescription();
+
+    default String settingsName() {
+        return toString().toLowerCase(Locale.ROOT);
+    }
 }

@@ -12,7 +12,6 @@ import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.nbt.TagParser;
 import net.minecraft.world.level.ChunkPos;
-import org.apache.logging.log4j.Level;
 
 import java.util.Map;
 
@@ -50,9 +49,9 @@ public class NBTUtil {
 
     public static CompoundTag fromText(String json) {
         try {
-            return json == null ? null : TagParser.parseTag(json);
+            return json == null ? null : TagParser.parseCompoundFully(json);
         } catch (CommandSyntaxException ex) {
-            AdvancedPeripherals.debug("Could not parse json data to NBT", Level.ERROR);
+            AdvancedPeripherals.debug("Could not parse json data to NBT", ex);
             if(APConfig.GENERAL_CONFIG.enableDebugMode.get())
                 ex.printStackTrace();
             return null;
@@ -68,7 +67,7 @@ public class NBTUtil {
     }
 
     public static BlockPos blockPosFromNBT(CompoundTag nbt) {
-        return new BlockPos(nbt.getInt("x"), nbt.getInt("y"), nbt.getInt("z"));
+        return new BlockPos(nbt.getIntOr("x", 0), nbt.getIntOr("y", 0), nbt.getIntOr("z", 0));
     }
 
     public static CompoundTag toNBT(ChunkPos pos) {
@@ -79,6 +78,6 @@ public class NBTUtil {
     }
 
     public static ChunkPos chunkPosFromNBT(CompoundTag nbt) {
-        return new ChunkPos(nbt.getInt("x"), nbt.getInt("z"));
+        return new ChunkPos(nbt.getIntOr("x", 0), nbt.getIntOr("z", 0));
     }
 }

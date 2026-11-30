@@ -2,27 +2,13 @@
   "type": "minecraft:crafting_shaped",
   "category": "redstone",
   "key": {
-    "A": {
-      "item": "advancedperipherals:peripheral_casing"
-    },
-    "C": {
-      "tag": "c:crops"
-    },
-    "L": {
-      "tag": "minecraft:leaves"
-    },
-    "S": {
-      "tag": "minecraft:saplings"
-    },
-    "W": {
-      "tag": "minecraft:wool"
-    }
+    "A": "advancedperipherals:peripheral_casing",
+    "C": "minecraft:wheat",
+    "L": "#minecraft:leaves",
+    "S": "#minecraft:saplings",
+    "W": "#minecraft:wool"
   },
-  "pattern": [
-    "WSW",
-    "LAL",
-    "WCW"
-  ],
+  "pattern": ["WSW", "LAL", "WCW"],
   "result": {
     "count": 1,
     "id": "advancedperipherals:environment_detector"

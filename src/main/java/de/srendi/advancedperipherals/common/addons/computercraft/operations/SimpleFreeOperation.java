@@ -1,9 +1,6 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.operations;
 
-import de.srendi.advancedperipherals.common.setup.DataComponents;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralOperation;
-import net.minecraft.core.component.DataComponentType;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -11,26 +8,20 @@ import java.util.Map;
 public enum SimpleFreeOperation implements IPeripheralOperation<Object> {
     CHAT_MESSAGE(100);
 
-    private final int defaultCooldown;
-    private ModConfigSpec.IntValue cooldown;
+    private final int cooldown;
 
-    SimpleFreeOperation(int defaultCooldown) {
-        this.defaultCooldown = defaultCooldown;
-    }
-
-    @Override
-    public void addToConfig(ModConfigSpec.Builder builder) {
-        cooldown = builder.defineInRange(settingsName() + "Cooldown", defaultCooldown, 0, Integer.MAX_VALUE);
+    SimpleFreeOperation(int cooldown) {
+        this.cooldown = cooldown;
     }
 
     @Override
     public int getInitialCooldown() {
-        return cooldown.get();
+        return cooldown;
     }
 
     @Override
     public int getCooldown(Object context) {
-        return cooldown.get();
+        return cooldown;
     }
 
     @Override
@@ -43,12 +34,7 @@ public enum SimpleFreeOperation implements IPeripheralOperation<Object> {
         Map<String, Object> data = new HashMap<>();
         data.put("name", settingsName());
         data.put("type", getClass().getSimpleName());
-        data.put("cooldown", cooldown.get());
+        data.put("cooldown", cooldown);
         return data;
-    }
-
-    @Override
-    public DataComponentType<Long> dataComponentType() {
-        return DataComponents.SIMPLE_FREE_OPERATION.get();
     }
 }

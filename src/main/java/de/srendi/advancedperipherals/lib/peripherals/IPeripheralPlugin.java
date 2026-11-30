@@ -2,17 +2,21 @@ package de.srendi.advancedperipherals.lib.peripherals;
 
 import dan200.computercraft.api.peripheral.IPeripheral;
 import dan200.computercraft.shared.computer.core.ServerContext;
-import net.neoforged.neoforge.server.ServerLifecycleHooks;
+import de.srendi.advancedperipherals.common.util.ServerHolder;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
 public interface IPeripheralPlugin {
     default List<BoundMethod> getMethods() {
-        return ServerContext.get(ServerLifecycleHooks.getCurrentServer()).peripheralMethods().getSelfMethods(this).entrySet().stream().map(
-                entry -> new BoundMethod(this, entry.getKey(), entry.getValue())
-        ).collect(Collectors.toList());
+        if (ServerHolder.getServer() == null) {
+            return Collections.emptyList();
+        }
+        return ServerContext.get(ServerHolder.getServer()).peripheralMethods().getSelfMethods(this).entrySet().stream()
+                .map(entry -> new BoundMethod(this, entry.getKey(), entry.getValue()))
+                .collect(Collectors.toList());
     }
 
     default @Nullable IPeripheralOperation<?>[] getOperations() {

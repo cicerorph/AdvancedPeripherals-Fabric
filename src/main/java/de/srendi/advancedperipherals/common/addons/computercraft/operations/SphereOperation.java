@@ -1,10 +1,7 @@
 package de.srendi.advancedperipherals.common.addons.computercraft.operations;
 
 import com.google.common.math.IntMath;
-import de.srendi.advancedperipherals.common.setup.DataComponents;
 import de.srendi.advancedperipherals.lib.peripherals.IPeripheralOperation;
-import net.minecraft.core.component.DataComponentType;
-import net.neoforged.neoforge.common.ModConfigSpec;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -13,54 +10,44 @@ public enum SphereOperation implements IPeripheralOperation<SphereOperationConte
     SCAN_BLOCKS(2_000, 8, 16, 0.17),
     SCAN_ENTITIES(2_000, 8, 16, 0.17);
 
-    private final int defaultCooldown;
-    private final int defaultMaxFreeRadius;
-    private final int defaultMaxCostRadius;
-    private final double defaultExtraBlockCost;
-    private ModConfigSpec.IntValue cooldown;
-    private ModConfigSpec.IntValue maxFreeRadius;
-    private ModConfigSpec.IntValue maxCostRadius;
-    private ModConfigSpec.DoubleValue extraBlockCost;
+    private final int cooldown;
+    private final int maxFreeRadius;
+    private final int maxCostRadius;
+    private final double extraBlockCost;
 
-    SphereOperation(int defaultCooldown, int defaultMaxFreeRadius, int defaultMaxCostRadius, double defaultExtraBlockCost) {
-        this.defaultCooldown = defaultCooldown;
-        this.defaultMaxFreeRadius = defaultMaxFreeRadius;
-        this.defaultMaxCostRadius = defaultMaxCostRadius;
-        this.defaultExtraBlockCost = defaultExtraBlockCost;
-    }
-
-    @Override
-    public void addToConfig(ModConfigSpec.Builder builder) {
-        cooldown = builder.defineInRange(settingsName() + "Cooldown", defaultCooldown, 0, Integer.MAX_VALUE);
-        maxFreeRadius = builder.defineInRange(settingsName() + "MaxFreeRadius", defaultMaxFreeRadius, 1, Integer.MAX_VALUE);
-        maxCostRadius = builder.defineInRange(settingsName() + "MaxCostRadius", defaultMaxCostRadius, 1, Integer.MAX_VALUE);
-        extraBlockCost = builder.defineInRange(settingsName() + "ExtraBlockCost", defaultExtraBlockCost, 0.1, Double.MAX_VALUE);
+    SphereOperation(int cooldown, int maxFreeRadius, int maxCostRadius, double extraBlockCost) {
+        this.cooldown = cooldown;
+        this.maxFreeRadius = maxFreeRadius;
+        this.maxCostRadius = maxCostRadius;
+        this.extraBlockCost = extraBlockCost;
     }
 
     @Override
     public int getInitialCooldown() {
-        return cooldown.get();
+        return cooldown;
     }
 
     @Override
     public int getCooldown(SphereOperationContext context) {
-        return cooldown.get();
+        return cooldown;
     }
 
     @Override
     public int getCost(SphereOperationContext context) {
-        if (context.getRadius() <= maxFreeRadius.get()) return 0;
-        int freeBlockCount = IntMath.pow(2 * maxFreeRadius.get() + 1, 3);
+        if (context.getRadius() <= maxFreeRadius) {
+            return 0;
+        }
+        int freeBlockCount = IntMath.pow(2 * maxFreeRadius + 1, 3);
         int allBlockCount = IntMath.pow(2 * context.getRadius() + 1, 3);
-        return (int) Math.floor((allBlockCount - freeBlockCount) * extraBlockCost.get());
+        return (int) Math.floor((allBlockCount - freeBlockCount) * extraBlockCost);
     }
 
     public int getMaxFreeRadius() {
-        return maxFreeRadius.get();
+        return maxFreeRadius;
     }
 
     public int getMaxCostRadius() {
-        return maxCostRadius.get();
+        return maxCostRadius;
     }
 
     @Override
@@ -68,10 +55,10 @@ public enum SphereOperation implements IPeripheralOperation<SphereOperationConte
         Map<String, Object> data = new HashMap<>();
         data.put("name", settingsName());
         data.put("type", getClass().getName());
-        data.put("cooldown", cooldown.get());
-        data.put("maxFreeRadius", maxFreeRadius.get());
-        data.put("maxCostRadius", maxCostRadius.get());
-        data.put("extraBlockCost", extraBlockCost.get());
+        data.put("cooldown", cooldown);
+        data.put("maxFreeRadius", maxFreeRadius);
+        data.put("maxCostRadius", maxCostRadius);
+        data.put("extraBlockCost", extraBlockCost);
         return data;
     }
 
@@ -81,10 +68,5 @@ public enum SphereOperation implements IPeripheralOperation<SphereOperationConte
 
     public SphereOperationContext cost() {
         return new SphereOperationContext(getMaxCostRadius());
-    }
-
-    @Override
-    public DataComponentType<Long> dataComponentType() {
-        return DataComponents.SPHERE_OPERATION.get();
     }
 }
